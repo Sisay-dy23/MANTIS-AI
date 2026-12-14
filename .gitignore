@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Local database and logs
+*.db
+*.db-wal
+*.db-shm
+*.log
+server.pid
+web/vite.pid
+
+# Node
+node_modules/
+web/dist/
+web/.vite/
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

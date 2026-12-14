@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mantis
+      POSTGRES_USER: mantis
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mantis_dev_password}
+    volumes:
+      - mantis-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mantis -d mantis"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./server
+    environment:
+      DATABASE_URL: postgresql+psycopg://mantis:${POSTGRES_PASSWORD:-mantis_dev_password}@db:5432/mantis
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in a .env file next to docker-compose.yml}
+      CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080
+      SEED_ON_START: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+volumes:
+  mantis-db:
